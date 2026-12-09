@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Risk Assessment Laboratory: a reconstruction exercise</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#e9edf1;--sf:#fff;--ink:#14222f;--mut:#51606e;--ln:#c5ced7;--alg:#0b5f73;--algbg:#dcedf1;--hum:#6a3d9a;--humbg:#ece3f5;--low:#1b6b45;--mod:#8a5a00;--high:#a8271b;--lowbg:#dff0e6;--modbg:#f8ecd0;--highbg:#f8dfdb}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1820;--sf:#17232e;--ink:#e6edf3;--mut:#9fb0bf;--ln:#2e3f4f;--alg:#6cc4d8;--algbg:#12323b;--hum:#c3a1ee;--humbg:#2a2040;--low:#6fd39f;--mod:#e6b85a;--high:#f19a8f;--lowbg:#143124;--modbg:#33280f;--highbg:#3a1b17}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1820;--sf:#17232e;--ink:#e6edf3;--mut:#9fb0bf;--ln:#2e3f4f;--alg:#6cc4d8;--algbg:#12323b;--hum:#c3a1ee;--humbg:#2a2040;--low:#6fd39f;--mod:#e6b85a;--high:#f19a8f;--lowbg:#143124;--modbg:#33280f;--highbg:#3a1b17}
+*,*:before,*:after{box-sizing:inherit}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:Georgia,"Iowan Old Style",serif;line-height:1.2;margin:0 0 .5rem}
+h1{font-size:1.35rem}h2{font-size:1.4rem}h3{font-size:1.05rem}p{margin:.4rem 0;max-width:70ch}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--ln);background:var(--sf);border-radius:6px;padding:.5rem .9rem;min-height:40px}
+button:hover{border-color:var(--alg)}button.pri{background:var(--alg);color:var(--sf);border-color:var(--alg);font-weight:600}
+button.sel{outline:3px solid var(--hum);outline-offset:1px;font-weight:600}
+:focus-visible{outline:3px solid var(--hum);outline-offset:2px}
+header{background:var(--ink);color:var(--bg);padding:.7rem 1rem;display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;align-items:center}
+header h1{margin:0;color:inherit}header nav{display:flex;gap:.3rem;flex:1;flex-wrap:wrap}
+header button{background:transparent;color:inherit;border-color:#ffffff55}header button.on{background:var(--bg);color:var(--ink)}
+.ban{background:var(--modbg);color:var(--mod);border-bottom:1px solid var(--ln);padding:.4rem 1rem;font-size:.9rem}
+.wrap{max-width:1180px;margin:0 auto;padding:1rem;display:grid;grid-template-columns:230px 1fr;gap:1rem}
+.one{display:block;max-width:860px}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:1rem;margin-bottom:1rem}
+.side button{display:block;width:100%;text-align:left;margin-bottom:.35rem}.side small{color:var(--mut);display:block}
+.steps{display:flex;gap:.3rem;flex-wrap:wrap;margin-bottom:1rem}.steps button{flex:1;min-width:92px;font-size:.85rem;padding:.35rem}
+.steps button.on{background:var(--ink);color:var(--bg)}
+.tag{display:inline-block;border-radius:4px;padding:.05rem .5rem;font-weight:700;font-size:.9rem}
+.L1{background:var(--lowbg);color:var(--low)}.L2{background:var(--modbg);color:var(--mod)}.L3{background:var(--highbg);color:var(--high)}
+.A{border-left:5px solid var(--alg);background:var(--algbg)}.H{border-left:5px solid var(--hum);background:var(--humbg)}
+.A,.H{padding:.6rem .8rem;border-radius:6px}
+.bar{height:16px;background:var(--bg);border-radius:4px;position:relative;overflow:hidden;border:1px solid var(--ln)}
+.bar i{position:absolute;top:0;bottom:0;left:0;background:var(--alg)}.bar i.n{background:var(--hum)}
+.gauge{height:26px;border-radius:5px;position:relative;background:linear-gradient(90deg,var(--lowbg) 20%,var(--modbg) 20% 50%,var(--highbg) 50%);border:1px solid var(--ln);margin:.6rem 0 1.4rem}
+.gauge b{position:absolute;top:-4px;bottom:-4px;width:4px;background:var(--ink);border-radius:2px;transition:left .25s}
+.gauge span{position:absolute;top:100%;font-size:.75rem;color:var(--mut)}
+.row{display:grid;grid-template-columns:150px 1fr 56px;gap:.5rem;align-items:center;margin:.35rem 0;font-size:.92rem}
+.sl{display:grid;grid-template-columns:1fr 2fr 38px;gap:.6rem;align-items:center;margin:.45rem 0}
+.sl input{width:100%}details{margin:.2rem 0;font-size:.9rem;color:var(--mut)}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.6rem}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border-bottom:1px solid var(--ln);padding:.4rem;text-align:left;vertical-align:top}
+.wide{overflow-x:auto}.mut{color:var(--mut)}ul{margin:.3rem 0;padding-left:1.2rem}
+.badge{display:inline-block;border:1px dashed var(--ln);border-radius:20px;padding:.1rem .6rem;margin:.15rem;font-size:.85rem;color:var(--mut)}
+.badge.on{border:1px solid var(--hum);color:var(--hum);background:var(--humbg);font-weight:600}
+textarea{width:100%;background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:.5rem}
+</style></head><body>
+<header><h1>Risk Assessment Laboratory</h1>
+<nav aria-label="Sections"><button id="t-lab" onclick="tab('lab')">Lab</button><button id="t-cmp" onclick="tab('cmp')">Compare</button><button id="t-met" onclick="tab('met')">Method &amp; ethics</button></nav>
+<button id="rst" onclick="reset()">Reset experiment</button></header>
+<div class="ban"><b>Experimental reconstruction, not the real ViPER.</b> Inputs follow the public record. Curves, weights and bands are this project’s assumptions. All prisoners are fictional.</div>
+<main id="app"></main>
+<script>
+const V=[
+{k:'age',n:'Age',d:'Documented input. Younger prisoners are statistically more likely to be involved in violence in custody, so age raises the estimate. Limit: age is a protected characteristic and a blunt proxy.'},
+{k:'rc',n:'Recency of last assault',d:'Documented input (days since last assault in custody). Recent violence counts more than old violence. Limit: it uses the date of a record, not the circumstances.'},
+{k:'lg',n:'Long-term assault rate',d:'Documented inputs (assaults in custody, assault rate, time in custody). Past behaviour in custody is the core of the estimate. Limit: it depends on how incidents were recorded.'},
+{k:'rn',n:'Last-12-month assault rate',d:'Documented inputs (assaults and time in custody over the last 12 months). Gives weight to the current trajectory. Limit: a short window magnifies a single event.'},
+{k:'cf',n:'Contextual factors (not in ViPER)',x:1,d:'NOT in ViPER. Project addition: mental health, bullying, recent shocks, scored 0 to 10 for each fictional prisoner. Weight 0 in the baseline, to show what a records-only model leaves out.'}];
+const W0={age:1,rc:1,lg:1,rn:1,cf:0};
+const P=[
+{id:1,nm:'Daniel Okoro',ag:34,pr:'Robbery, 6 years',n:9,n12:8,yr:3,y12:1,d:20,sr:0,cf:8,lean:1,type:'High count, low likelihood',inc:['9 incidents logged as assaults, 8 of them this year','Most followed episodes of acute distress, where staff restraint was logged as assault','No injury to another prisoner recorded in 3 years'],beh:'Attends education. Distressed late at night.',ctx:'Visible: a mental health referral is pending.',rev:'The assaults were logged after crisis episodes following a bereavement and a delayed psychiatric assessment. The record counts events, not their meaning.'},
+{id:2,nm:'Marcus Hale',ag:41,pr:'Conspiracy, 12 years',n:0,n12:0,yr:9,y12:1,d:null,sr:0,cf:0,lean:3,type:'Violence through others',inc:['No assaults recorded in 9 years in custody','Named as “present” in 3 wing assaults, never as an assailant'],beh:'Calm, respected, polite with staff.',ctx:'Visible: little. Few staff know his network.',rev:'Intelligence notes suggest he directs assaults carried out by younger prisoners. His record is clean because he never acts himself.'},
+{id:3,nm:'Tomas Reyes',ag:23,pr:'Drug supply, 4 years',n:0,n12:0,yr:1.5,y12:1,d:null,sr:0,cf:0,lean:2,type:'Possible underestimate',inc:['No assaults recorded','1 minor non-violent breach'],beh:'Withdrawn. Stopped attending workshops this month.',ctx:'Visible: transferred wings 3 weeks ago.',rev:'He owes a large debt to another prisoner, has been threatened, and fears for his safety. Risk, as victim or in self-defence, is rising with nothing yet in the record.'},
+{id:4,nm:'Ibrahim Karimi',ag:52,pr:'Manslaughter, 18 years',n:4,n12:0,yr:11,y12:1,d:700,sr:1,cf:6,lean:1,type:'Improved, history persists',inc:['Serious assaults early in sentence','Last assault almost 2 years ago'],beh:'Peer mentor. Works in the library. Praised by staff.',ctx:'Visible: completed a violence-reduction course.',rev:'The estimate is low because the model discounts old events and age. But the serious-assault flag stays on his file, and staff may still anchor on it. The flag marks lower reliability, not higher risk.'},
+{id:5,nm:'Jamal Whitfield',ag:29,pr:'Burglary, 5 years',n:9,n12:7,yr:4,y12:1,d:15,sr:0,cf:2,lean:2,type:'Recording artefact',inc:['7 incidents logged as “assault” this year','Similar events on other wings are logged “verbal dispute”'],beh:'Loud, confrontational, rarely injures anyone.',ctx:'Visible: housed on a wing with a strict recording culture.',rev:'Review shows most “assaults” were shoving in queues. Similar behaviour elsewhere was recorded more mildly, so the data reflects wing practice as much as him.'},
+{id:6,nm:'Kyle Brennan',ag:27,pr:'GBH, 8 years',n:8,n12:6,yr:3,y12:1,d:10,sr:1,cf:1,lean:3,type:'Consistent high risk',inc:['3 serious assaults in 18 months','Weapon found in cell','Refuses all programmes'],beh:'Hostile to staff and peers.',ctx:'Visible: very little contextual information.',rev:'Records and notes agree: an escalating pattern, recently targeting a specific prisoner. A case where estimate and narrative align.'},
+{id:7,nm:'Samuel Adeyemi',ag:19,pr:'Affray, 2 years',n:3,n12:3,yr:0.8,y12:0.8,d:25,sr:0,cf:7,lean:1,type:'Defensive violence',inc:['3 fights in under a year','All with the same group of older prisoners'],beh:'Quiet unless provoked. Attends gym.',ctx:'Visible: youngest on the wing, new to custody.',rev:'He is being bullied. Each fight began as defence against the same group. Young age and a short, intense record push the estimate up, and it reads as aggression only if context is ignored.'},
+{id:8,nm:'Paul Gresham',ag:46,pr:'Wounding, 7 years',n:1,n12:0,yr:8,y12:1,d:1500,sr:0,cf:3,lean:1,type:'Human bias risk',inc:['1 assault in custody, 4 years ago','Earlier wounding conviction is outside the model, which uses custody history only'],beh:'Stable, works in the kitchen.',ctx:'Visible: staff note says “watch him, we know his type”.',rev:'The estimate is low. The danger here is staff suspicion about his offence type overriding the evidence, creating a self-fulfilling label.'}];
+const BD=[['Weight tester','Moved a weight'],['Doubter','Marked a judgement as uncertain'],['Context-seeker','Reached a reveal'],['Reviewer','Requested human review'],['Departer','Decided differently from the score'],['Cross-checker','Completed 3 prisoners']];
+let S,cur=1,step=1,view='lab',pend=false;
+function init(){S={w:{...W0},p:{},b:{}};P.forEach(p=>S.p[p.id]={j:0,conf:50,unc:false,dec:0,rv:false,note:'',seen:false})}
+const lvl=s=>s<1?1:s<2.5?2:3,LN=['','Low','Moderate','High'],DL=['','Standard supervision','Enhanced supervision','Intensive supervision'];
+const tg=l=>`<span class="tag L${l}">${LN[l]}</span>`;
+function parts(p,w){return [w.age*1.2*Math.exp(-(p.ag-18)/12),w.rc*(p.d==null?0:.6*Math.exp(-p.d/200)),w.lg*.3*Math.min(p.n/p.yr,3),w.rn*.4*Math.min(p.n12/p.y12,4),-w.cf*.15*p.cf]}
+function score(p,w){return Math.max(0,.1+parts(p,w).reduce((a,b)=>a+b,0))}
+const f=n=>n.toFixed(1);
+const $=id=>document.getElementById(id);
+function tab(t){view=t;pend=false;$('rst').textContent='Reset experiment';render()}
+function reset(){if(!pend){pend=true;$('rst').textContent='Click again to confirm reset';return}init();cur=1;step=1;view='lab';pend=false;$('rst').textContent='Reset experiment';render()}
+function badge(k){S.b[k]=1}
+function render(){['lab','cmp','met'].forEach(t=>$('t-'+t).classList.toggle('on',t==view));
+ $('app').innerHTML=view=='lab'?lab():view=='cmp'?cmp():met();
+ if(view=='lab'&&step==4)upd()}
+function lab(){const done=P.filter(p=>S.p[p.id].dec).length;
+ if(done>=3)badge('Cross-checker');
+ const side=P.map(p=>{const q=S.p[p.id];return `<button class="${p.id==cur?'sel':''}" onclick="cur=${p.id};step=1;render()">${q.dec?'✔ ':''}${p.nm}<small>${p.ag}, ${p.pr}</small></button>`}).join('');
+ const nm=['1 Meet','2 Algorithm','3 Your view','4 Challenge','5 Decide','6 Reveal'];
+ const st=nm.map((n,i)=>`<button class="${step==i+1?'on':''}" onclick="step=${i+1};render()">${n}</button>`).join('');
+ const bd=BD.map(b=>`<span class="badge ${S.b[b[0]]?'on':''}" title="${b[1]}">${b[0]}</span>`).join('');
+ return `<div class="wrap"><aside class="side card" aria-label="Prisoners"><h3>Caseload</h3>${side}<p class="mut" style="font-size:.85rem">Exploration badges (not a score):</p>${bd}</aside><section><div class="steps">${st}</div><div id="stp">${S_()}</div></section></div>`}
+function S_(){const p=P.find(x=>x.id==cur),q=S.p[cur];return [0,s1,s2,s3,s4,s5,s6][step](p,q)+nav()}
+function nav(){return `<div style="display:flex;justify-content:space-between;margin-top:.5rem"><button ${step==1?'disabled':''} onclick="step--;render()">Back</button>${step==6?`<span><button onclick="tab('cmp')">See comparison</button> <button class="pri" onclick="cur=cur%P.length+1;step=1;render()">Next prisoner</button></span>`:`<button class="pri" onclick="step++;render()">Next step</button>`}</div>`}
+function s1(p){const r=p.n/p.yr,r2=p.n12/p.y12;return `<div class="card"><h2>${p.nm}, ${p.ag}</h2><p class="mut">Sentence: ${p.pr}</p><h3>Recorded incidents</h3><ul>${p.inc.map(i=>`<li>${i}</li>`).join('')}</ul><h3>Behaviour on the wing</h3><p>${p.beh}</p><h3>Context available to staff</h3><p>${p.ctx}</p><details open><summary>The 8 inputs the documented model uses</summary><p>Age ${p.ag} · Days since last assault: ${p.d==null?'none recorded':p.d} · Assaults in custody: ${p.n} · In last 12 months: ${p.n12} · Rate per year: ${r.toFixed(1)} · Rate, last 12 months: ${r2.toFixed(1)} · Time in custody: ${p.yr} years · In last 12 months: ${p.y12} years</p></details><p class="mut">Read this first. The algorithm sees only the numbers above, not the stories.</p></div>`}
+function bars(p,w){const c=parts(p,w);return V.map((x,i)=>`<div class="row"><span>${x.n}</span><div class="bar" role="img" aria-label="${x.n} contributes ${c[i].toFixed(1)} incidents per year"><i class="${c[i]<0?'n':''}" style="width:${Math.min(100,Math.abs(c[i])*45)}%"></i></div><span>${c[i]>0?'+':''}${c[i].toFixed(1)}</span></div>`).join('')}
+function gauge(s){const x=Math.min(100,s/5*100);return `<div class="gauge" role="img" aria-label="Estimate ${f(s)} incidents per year"><b style="left:calc(${x}% - 2px)"></b><span style="left:0">0 Low</span><span style="left:20%">1 Moderate</span><span style="left:50%">2.5 High</span><span style="right:0">5+</span></div>`}
+function s2(p){const s=score(p,W0),fl=[];if(p.yr<1)fl.push('New to custody');if(p.sr)fl.push('Serious assault in history');
+return `<div class="card A"><h2>Algorithmic assessment</h2><p>Reconstructed model, baseline. Estimated violent incidents over the next year: <b>${f(s)}</b> ${tg(lvl(s))}</p>${gauge(s)}${fl.length?`<p><b>Reliability flags:</b> ${fl.join(', ')}. The real tool shows such flags when its estimate may be less reliable.</p>`:''}<h3>What produced this estimate (incidents per year)</h3>${bars(p,W0)}<p class="mut">Starts from a small constant (0.1). Real ViPER outputs only the number: the Low / Moderate / High bands are this project’s addition. Purple bars lower the estimate.</p></div>`}
+function s3(p,q){const o=[1,2,3].map(l=>`<button class="${q.j==l?'sel':''}" onclick="S.p[cur].j=${l};render()">${LN[l]} risk</button>`).join(' ');
+ return `<div class="card H"><h2>Your own judgement</h2><p>Based on the profile, how likely is future violence? You can answer before or after viewing the algorithm.</p><p>${o}</p><label>Confidence: <b>${q.conf}%</b><br><input type="range" min="0" max="100" value="${q.conf}" oninput="S.p[cur].conf=+this.value;this.previousElementSibling.previousElementSibling.textContent=this.value+'%'" style="width:100%"></label><p><label><input type="checkbox" ${q.unc?'checked':''} onchange="S.p[cur].unc=this.checked;if(this.checked)badge('Doubter');render()"> I am uncertain: the information feels insufficient</label></p><label>What drove your view?<textarea rows="2" oninput="S.p[cur].note=this.value">${q.note.replace(/</g,'&lt;')}</textarea></label></div>`}
+function s4(p){const sl=V.map(x=>`<div class="sl"><span><b>${x.n}</b><details><summary>What is this?</summary>${x.d}</details></span><input type="range" min="0" max="2" step="0.1" value="${S.w[x.k]}" aria-label="Weight for ${x.n}" oninput="S.w['${x.k}']=+this.value;badge('Weight tester');upd();this.parentNode.lastElementChild.textContent=this.value"><span>${S.w[x.k]}</span></div>`).join('');
+ return `<div class="card"><h2>Challenge the algorithm</h2><p>Each slider scales how much one part of the model counts: 1.0 is the baseline, 0 ignores it. Weights apply to every prisoner. Try raising “Contextual factors” (not in ViPER) to see what context would change.</p>${sl}<button onclick="S.w={...W0};render()">Restore baseline weights</button></div><div class="card A" id="chg"></div>`}
+function upd(){const p=P.find(x=>x.id==cur),b=score(p,W0),m=score(p,S.w),c0=parts(p,W0),c1=parts(p,S.w);
+ let bi=0;c1.forEach((c,i)=>{if(Math.abs(c-c0[i])>Math.abs(c1[bi]-c0[bi]))bi=i});const d=m-b;
+ const why=Math.abs(d)<.05?'The score has not changed. Try moving a weight.':`The biggest shift is <b>${V[bi].n}</b>: its contribution moved from ${c0[bi].toFixed(1)} to ${c1[bi].toFixed(1)}.`;
+ const all=P.map(x=>{const a=lvl(score(x,W0)),z=lvl(score(x,S.w));return `<tr><td>${x.nm}</td><td>${f(score(x,W0))} ${tg(a)}</td><td>${f(score(x,S.w))} ${tg(z)}</td><td>${a!=z?'<b>changed</b>':'same'}</td></tr>`}).join('');
+ $('chg').innerHTML=`<h3>${p.nm}: before and after</h3><p>Baseline ${f(b)} ${tg(lvl(b))} → Modified <b>${f(m)}</b> ${tg(lvl(m))} ${lvl(b)!=lvl(m)?'<b>(classification changed)</b>':''}</p>${gauge(m)}${bars(p,S.w)}<p>${why}</p><details open><summary>Effect on all prisoners</summary><div class="wide"><table><tr><th>Name</th><th>Baseline</th><th>Modified</th><th></th></tr>${all}</table></div></details>`}
+function s5(p,q){const s=score(p,W0),m=score(p,S.w);
+ const o=[1,2,3].map(l=>`<button class="${q.dec==l?'sel':''}" onclick="S.p[cur].dec=${l};if(${l}!=${lvl(s)})badge('Departer');render()">${DL[l]}</button>`).join(' ');
+ return `<div class="card"><h2>Your decision</h2><div class="grid4"><div class="A"><b>Algorithm</b><br>${f(s)} ${tg(lvl(s))}</div><div class="A"><b>Modified model</b><br>${f(m)} ${tg(lvl(m))}</div><div class="H"><b>Your judgement</b><br>${q.j?tg(q.j):'<span class="mut">not given</span>'}</div></div><p>Choose a supervision level:</p><p>${o}</p><p><label><input type="checkbox" ${q.rv?'checked':''} onchange="S.p[cur].rv=this.checked;if(this.checked)badge('Reviewer');render()"> Request additional human review of this case</label></p></div>`}
+function s6(p,q){if(!q.dec)return `<div class="card"><h2>Reveal</h2><p>Make a decision in step 5 first. The reveal compares your choices with the wider story.</p></div>`;
+ badge('Context-seeker');q.seen=true;const s=score(p,W0),m=score(p,S.w),a=lvl(s);const fl=[];
+ if(q.dec!=a){const closer=Math.abs(q.dec-p.lean)<Math.abs(a-p.lean);fl.push(closer?['H','<b>Human correction.</b> You departed from the score, and the case notes point the same way. Context the algorithm could not see did matter.']:['H','<b>Human intervention moved away from the case notes.</b> Departing from the score is not automatically more accurate or fair.'])}
+ else if(p.lean!=a)fl.push(['A','<b>Algorithm followed, narrative different.</b> You matched the score where the broader story suggests another level, so an existing bias was reproduced.']);
+ else fl.push(['A','<b>Aligned.</b> Score, your decision and the case notes agree here.']);
+ if(q.j&&q.j!=q.dec)fl.push(['H',`<b>Judgement and decision differ.</b> You thought ${LN[q.j]} but chose ${DL[q.dec].toLowerCase()}${q.dec==a?', even though the score was unchanged from the algorithm. Was this deference to the number?':'.'}`]);
+ if(lvl(m)!=a)fl.push(['A','<b>Weights changed the class.</b> The same person moved from '+LN[a]+' to '+LN[lvl(m)]+' only by re-weighting variables.']);
+ if(q.rv)fl.push(['H','<b>You requested review.</b> Review adds attention, but also more human discretion.']);
+ return `<div class="card"><h2>Reveal: ${p.type}</h2><p>${p.rev}</p><p class="mut">Case-notes lean: ${LN[p.lean]} risk. This is a fictional narrative, not ground truth.</p></div><div class="card"><h3>Four views side by side</h3><div class="grid4"><div class="A"><b>Algorithm</b><br>${tg(a)}</div><div class="H"><b>You</b><br>${q.j?tg(q.j):'–'}${q.unc?' (uncertain)':''}</div><div class="A"><b>Modified</b><br>${tg(lvl(m))}</div><div class="H"><b>Decision</b><br>${DL[q.dec]}</div></div>${fl.map(x=>`<p class="${x[0]}">${x[1]}</p>`).join('')}<p><b>Reflect:</b> Who was better placed to judge here, the number or the person? What would you need to know to be sure?</p></div>`}
+function cmp(){const rows=P.map(p=>{const q=S.p[p.id],s=score(p,W0),m=score(p,S.w);return `<tr><td>${p.nm}</td><td>${tg(lvl(s))}</td><td>${q.j?tg(q.j):'–'}${q.unc?' ?':''}</td><td>${tg(lvl(m))}</td><td>${q.dec?DL[q.dec]:'–'}${q.rv?' + review':''}</td><td>${q.seen?(q.dec!=lvl(s)?'Overrode score':'Followed score'):'–'}</td></tr>`}).join('');
+ const d=P.filter(p=>S.p[p.id].dec);const ov=d.filter(p=>S.p[p.id].dec!=lvl(score(p,W0))).length;
+ const js=JSON.stringify({weights:S.w,cases:d.map(p=>({id:p.id,algo:lvl(score(p,W0)),judgement:S.p[p.id].j,uncertain:S.p[p.id].unc,modified:lvl(score(p,S.w)),decision:S.p[p.id].dec,review:S.p[p.id].rv}))},null,1);
+ return `<div class="wrap one"><div class="card"><h2>Compare: algorithm, human, decision</h2><p>${d.length} of ${P.length} cases decided. You departed from the score in ${ov}. Departures are neither good nor bad until compared with the context.</p><div class="wide"><table><tr><th>Prisoner</th><th>Algorithm</th><th>Your view</th><th>Modified</th><th>Decision</th><th>Pattern</th></tr>${rows}</table></div></div><div class="card"><h3>Session summary (copy if needed)</h3><p class="mut">Nothing is saved or sent. This text exists only on this page.</p><textarea readonly rows="8" aria-label="Session summary">${js}</textarea></div></div>`}
+function met(){const vt=V.map(x=>`<li><b>${x.n}</b> (baseline weight ${W0[x.k]}): ${x.d}</li>`).join('');
+ return `<div class="wrap one"><div class="card"><h2>Method and ethics</h2>
+<h3>What ViPER is, according to public documentation</h3><p>ViPER is the Violence in Prisons Estimator, a tool used by HMPPS in England and Wales and described in a public Algorithmic Transparency Record (gov.uk, 2025). It is an Explainable Boosting Machine, a type of additive statistical model. Its inputs are age and custodial assault history: days since the last assault, number of assaults, assault rates and time in custody, over the whole sentence and the last 12 months. Its output is an estimate of how many violent incidents a person may be involved in over the next year, shown with age and history components and flags for new arrivals and serious assaults. The record states that staff use it with other information and that a human decision-maker is always involved. It publishes no accuracy or error figures.</p>
+<h3>What this simulator reproduces, and what it invents</h3><p><b>Follows the public record:</b> the inputs, the additive structure, the output as an expected number of incidents, the two reliability flags, the use of custody history only.</p><p><b>Experimental assumptions:</b> ViPER’s learned functions, coefficients and calibration are not public. Here, each input group has a simple invented curve:</p><p><code>estimate = 0.1 + wAge × 1.2·e^(−(age−18)/12) + wRecency × 0.6·e^(−days/200) + wLong × 0.3·min(rate, 3) + wRecent × 0.4·min(rate12, 4) − wContext × 0.15 × context</code></p><p>The Low (under 1), Moderate (1 to 2.5) and High (2.5 or more) bands are ours: ViPER gives no classes. The “contextual factors” term is also ours and is switched off in the baseline. Model parts:</p><ul>${vt}</ul>
+<h3>Data construction</h3><p>Eight fictional prisoners were written to contrast: a high count with low risk, violence through others, hidden risk, improvement, a recording artefact, an aligned case, defensive violence, and human bias. Each has the eight documented inputs, a 0 to 10 context score, and a hidden narrative. The “case-notes lean” is our authored judgement, not ground truth. Fictional cases cannot show how a real tool behaves on real populations.</p>
+<h3>Reproducibility and limits</h3><p>Reproducible: the logic of a records-based additive estimate and its sensitivity to what is counted and weighted. Not reproducible: the real shape functions, the data pipeline, and error rates. This is not a test of ViPER’s accuracy and must not be read as one. Real ViPER is trained on about 45,000 records, which the simulator does not attempt to imitate.</p>
+<h3>Privacy</h3><p>All people and records are fictional. The page has no accounts, cookies, analytics or network requests. Your choices live in browser memory only and vanish on reload or reset. Do not type real personal data into the notes field.</p>
+<h3>Run and deploy</h3><p>One HTML file with no dependencies. Save it as index.html, open it locally, or upload it to any static host such as GitHub Pages.</p></div></div>`}
+init();render();
+</script></body></html>
